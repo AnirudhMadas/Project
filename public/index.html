@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ride Fare Comparator</title>
+  <style>
+    body { font-family: sans-serif; padding: 30px; background: #f4f4f4; }
+    .container { max-width: 500px; margin: auto; background: #fff; padding: 30px; border-radius: 10px; }
+    input, button { width: 100%; padding: 10px; margin-top: 10px; }
+    .result { margin-top: 20px; }
+    .card { background: #f9f9f9; padding: 15px; border-radius: 6px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Ride Fare Comparator</h2>
+    <input type="text" id="pickup" placeholder="Pickup location" />
+    <input type="text" id="drop" placeholder="Drop location" />
+    <button onclick="compareFares()">Compare Fares</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    async function compareFares() {
+      const pickup = document.getElementById('pickup').value;
+      const drop = document.getElementById('drop').value;
+
+      const res = await fetch('/get-fares', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pickup, drop })
+      });
+
+      const data = await res.json();
+
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = `
+        <p>Distance: ${data.distance} km</p>
+        <p>Duration: ${data.duration} mins</p>
+        <div class="card"><strong>Rapido:</strong> ₹${data.rapido}</div>
+        <div class="card"><strong>Ola:</strong> ₹${data.ola}</div>
+        <div class="card"><strong>Uber:</strong> ₹${data.uber}</div>
+      `;
+    }
+  </script>
+</body>
+</html>
